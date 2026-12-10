@@ -23,6 +23,8 @@ Website for **The Family Bean Cafe**.
 - Photo gallery and tap-to-zoom photo lightbox with “Add to Order”
 - One menu to browse and order from; the pickup cart opens as a slide-out drawer
   (bottom sheet on phones), saved in the browser, with quantity badges, toasts and a Clear button
+- Coffee-pour cart: every cart icon is a coffee cup that fills as the order grows;
+  each add pours coffee in with a splash and steam (`coffee-pour.js` / `coffee-pour.css`)
 - Phone/tablet bottom bar: Menu · Order · Call · WhatsApp
 - Desktop header cart button, floating cart bar, WhatsApp chat button and back-to-top button
 - Hero photos served as compressed WebP copies from `images/hero/` (the original PNGs are kept as fallback)

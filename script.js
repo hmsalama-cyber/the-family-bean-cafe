@@ -686,7 +686,8 @@ function addToCart(id, sourceButton) {
     window.showToast(`${item.name} added to your order`, {
       actionLabel: "View order",
       actionHref: "#order",
-      actionOpensCart: true
+      actionOpensCart: true,
+      cup: true
     });
   }
 }
@@ -807,9 +808,7 @@ function renderCart() {
     cartItems.innerHTML = `
       <div class="cart-empty">
 
-        <div class="cart-empty-icon">
-          🛒
-        </div>
+        <div class="cart-empty-icon" data-coffee-cup aria-hidden="true"></div>
 
         <h4>
           Your order is empty

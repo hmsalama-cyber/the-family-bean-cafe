@@ -25,6 +25,7 @@
 
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="enhancements.css">
+  <link rel="stylesheet" href="coffee-pour.css">
 
   <script type="application/ld+json">
   {
@@ -104,7 +105,7 @@
     </nav>
 
     <button class="header-cart" type="button" data-open-cart aria-label="View your pickup order">
-      <span aria-hidden="true">🛒</span>
+      <span data-coffee-cup aria-hidden="true"></span>
       <span class="count-badge" data-cart-count>0</span>
     </button>
 
@@ -1111,7 +1112,7 @@
   data-open-cart
   aria-label="View your pickup order"
 >
-  <span class="floating-cart-icon" aria-hidden="true">🛒</span>
+  <span class="floating-cart-icon" data-coffee-cup aria-hidden="true"></span>
   <span class="floating-cart-text">
     <strong><span id="floating-cart-count">0</span> in your order</strong>
     <small id="floating-cart-total">TZS 0</small>
@@ -1199,9 +1200,7 @@
 
           <div class="cart-empty">
 
-            <div class="cart-empty-icon">
-              🛒
-            </div>
+            <div class="cart-empty-icon" data-coffee-cup aria-hidden="true"></div>
 
             <h4>
               Your order is empty
@@ -1358,7 +1357,7 @@
 
   <button type="button" data-open-cart>
     <span class="mobile-bar-icon" aria-hidden="true">
-      🛒
+      <span data-coffee-cup></span>
       <span class="count-badge" data-cart-count>0</span>
     </span>
     Order
@@ -1416,6 +1415,7 @@
 
 <script src="script.js"></script>
 <script src="enhancements.js"></script>
+<script src="coffee-pour.js"></script>
 
 </body>
 </html>

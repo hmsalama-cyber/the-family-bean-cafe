@@ -674,6 +674,7 @@ section[id] {
   display: flex;
   align-items: center;
   gap: 14px;
+  width: max-content;
   max-width: calc(100% - 32px);
   padding: 12px 14px 12px 18px;
   border-radius: 14px;

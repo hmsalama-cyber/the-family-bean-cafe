@@ -74,6 +74,13 @@
 
   window.showToast = (message, options = {}) => {
     toast.innerHTML = "";
+    toast.classList.remove("has-cup");
+
+    // A pouring coffee cup (coffee-pour.js) leads "added to your order" toasts.
+    if (options.cup && typeof window.makeCoffeeCup === "function") {
+      toast.appendChild(window.makeCoffeeCup());
+      toast.classList.add("has-cup");
+    }
 
     const text = document.createElement("span");
     text.textContent = message;
@@ -94,7 +101,7 @@
 
     toast.classList.add("is-visible");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 3200);
+    toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 3600);
   };
 
 
