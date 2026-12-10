@@ -609,7 +609,6 @@ if (categories.length) {
 
 let cart = [];
 
-const orderMenuGrid = document.querySelector("#order-menu-grid");
 const cartItems = document.querySelector("#cart-items");
 const cartCount = document.querySelector("#cart-count");
 const cartTotal = document.querySelector("#cart-total");
@@ -635,91 +634,12 @@ function allMenuItems() {
 const orderItems = allMenuItems();
 
 
-const orderSearchInput = document.querySelector("#order-search");
-
-function orderItemHTML(item) {
-  return `
-        <article class="order-item">
-
-          <div>
-            <h4>${item.name}</h4>
-
-            <div class="order-item-price">
-              ${formatTZS(item.price)}
-            </div>
-          </div>
-
-          <button
-            class="add-to-cart"
-            type="button"
-            aria-label="Add ${item.name} to order"
-            data-add-item="${item.id}"
-          >
-            +
-          </button>
-
-        </article>
-      `;
-}
-
-// Items are grouped under their category so the long list is easy to scan.
-function renderOrderMenu(query = "") {
-  if (!orderMenuGrid) return;
-
-  const term = query.trim().toLowerCase();
-
-  const matches = orderItems.filter((item) =>
-    `${item.name} ${item.category}`.toLowerCase().includes(term)
-  );
-
-  if (!matches.length) {
-    orderMenuGrid.innerHTML = `
-      <div class="menu-empty">
-        <p>Nothing matches your search.</p>
-        <span>Try another dish or drink.</span>
-      </div>
-    `;
-    return;
-  }
-
-  orderMenuGrid.innerHTML = categories
-    .map((category) => {
-      const items = matches.filter((item) => item.category === category);
-
-      if (!items.length) return "";
-
-      return `
-        <h4 class="order-group-title">${category}</h4>
-        ${items.map(orderItemHTML).join("")}
-      `;
-    })
-    .join("");
-
-  markItemsInCart();
-}
-
-if (orderMenuGrid) {
-  orderMenuGrid.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-add-item]");
-
-    if (button) {
-      addToCart(button.dataset.addItem, button);
-    }
-  });
-}
-
-if (orderSearchInput) {
-  orderSearchInput.addEventListener("input", () => {
-    renderOrderMenu(orderSearchInput.value);
-  });
-}
-
 // Show how many of each item is already in the cart on its add button.
 function markItemsInCart() {
   document
-    .querySelectorAll("[data-add-item], [data-menu-add]")
+    .querySelectorAll("[data-menu-add]")
     .forEach((button) => {
-      const id = button.dataset.addItem || button.dataset.menuAdd;
+      const id = button.dataset.menuAdd;
       const inCart = cart.find((cartItem) => cartItem.id === id);
 
       if (inCart) {
@@ -765,7 +685,8 @@ function addToCart(id, sourceButton) {
   if (typeof window.showToast === "function") {
     window.showToast(`${item.name} added to your order`, {
       actionLabel: "View order",
-      actionHref: "#order"
+      actionHref: "#order",
+      actionOpensCart: true
     });
   }
 }
@@ -898,6 +819,10 @@ function renderCart() {
           Add something delicious from the menu.
         </p>
 
+        <a class="btn btn-primary cart-empty-cta" href="#menu" data-close-cart>
+          Browse the Menu
+        </a>
+
       </div>
     `;
 
@@ -978,7 +903,6 @@ function renderCart() {
 
 
 cart = loadCart();
-renderOrderMenu();
 renderCart();
 
 
@@ -1057,10 +981,12 @@ function checkVisitTime(date, time, leadMinutes = 0) {
     const chosen = new Date();
     chosen.setHours(hours, minutes, 0, 0);
 
+    if (chosen.getTime() < now.getTime()) {
+      return "That time has already passed today. Please choose a later time.";
+    }
+
     if (chosen.getTime() < now.getTime() + leadMinutes * 60000) {
-      return leadMinutes
-        ? `Please allow at least ${leadMinutes} minutes for us to prepare your order.`
-        : "That time has already passed today. Please choose a later time.";
+      return `Please allow at least ${leadMinutes} minutes for us to prepare your order.`;
     }
   }
 
@@ -1089,13 +1015,9 @@ if (pickupForm) {
 
       setStatus(
         pickupStatus,
-        "Please add at least one item to your order.",
+        "Please add at least one item from the menu first.",
         true
       );
-
-      document.querySelector("#order")?.scrollIntoView({
-        behavior: "smooth"
-      });
 
       return;
     }

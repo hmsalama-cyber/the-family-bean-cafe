@@ -21,7 +21,7 @@
   <meta property="og:image:alt" content="Crispy chicken at The Family Bean Cafe">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="preload" as="image" href="coffee-carousel.png" fetchpriority="high">
+  <link rel="preload" as="image" type="image/webp" imagesrcset="images/hero/coffee-carousel-1200.webp 1200w, images/hero/coffee-carousel-2400.webp 2400w" imagesizes="100vw" fetchpriority="high">
 
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="enhancements.css">
@@ -98,10 +98,15 @@
       <a href="#about">About</a>
       <a href="#menu">Menu</a>
       <a href="#gallery">Gallery</a>
-      <a href="#order">Order Pickup</a>
+      <a href="#pickup">Order Pickup</a>
       <a href="#reserve">Reservations</a>
       <a href="#contact">Contact</a>
     </nav>
+
+    <button class="header-cart" type="button" data-open-cart aria-label="View your pickup order">
+      <span aria-hidden="true">🛒</span>
+      <span class="count-badge" data-cart-count>0</span>
+    </button>
 
   </div>
 </header>
@@ -120,13 +125,19 @@
     <!-- SLIDE 1 -->
     <article class="hero-slide is-active">
 
-      <img
-        src="coffee-carousel.png"
-        alt="Coffee drinks at The Family Bean Cafe"
-        class="hero-slide-image"
-        fetchpriority="high"
-        decoding="async"
-      >
+      <picture>
+
+        <source type="image/webp" srcset="images/hero/coffee-carousel-1200.webp 1200w, images/hero/coffee-carousel-2400.webp 2400w" sizes="100vw">
+
+        <img
+          src="coffee-carousel.png"
+          alt="Coffee drinks at The Family Bean Cafe"
+          class="hero-slide-image"
+          fetchpriority="high"
+          decoding="async"
+        >
+
+      </picture>
 
       <div class="hero-overlay"></div>
 
@@ -159,7 +170,7 @@
             Reserve a Table
           </a>
 
-          <a class="btn btn-outline" href="#order">
+          <a class="btn btn-outline" href="#menu">
             Order for Pickup
           </a>
 
@@ -173,11 +184,17 @@
     <!-- SLIDE 2 -->
     <article class="hero-slide">
 
-      <img
-        src="crispy-chicken-carousel.png"
-        alt="Crispy chicken, fries and fresh salad at The Family Bean Cafe"
-        class="hero-slide-image"
-      >
+      <picture>
+
+        <source type="image/webp" srcset="images/hero/crispy-chicken-carousel-1200.webp 1200w, images/hero/crispy-chicken-carousel-2400.webp 2400w" sizes="100vw">
+
+        <img
+          src="crispy-chicken-carousel.png"
+          alt="Crispy chicken, fries and fresh salad at The Family Bean Cafe"
+          class="hero-slide-image"
+        >
+
+      </picture>
 
       <div class="hero-overlay"></div>
 
@@ -203,7 +220,7 @@
             View Menu
           </a>
 
-          <a class="btn btn-light" href="#order">
+          <a class="btn btn-light" href="#menu">
             Order for Pickup
           </a>
 
@@ -217,11 +234,17 @@
     <!-- SLIDE 3 -->
     <article class="hero-slide">
 
-      <img
-        src="chicken-wide-carousel.png"
-        alt="Crispy chicken, fries and salad"
-        class="hero-slide-image"
-      >
+      <picture>
+
+        <source type="image/webp" srcset="images/hero/chicken-wide-carousel.webp">
+
+        <img
+          src="chicken-wide-carousel.png"
+          alt="Crispy chicken, fries and salad"
+          class="hero-slide-image"
+        >
+
+      </picture>
 
       <div class="hero-overlay"></div>
 
@@ -247,7 +270,7 @@
             Explore Menu
           </a>
 
-          <a class="btn btn-outline" href="#order">
+          <a class="btn btn-outline" href="#menu">
             Order for Pickup
           </a>
 
@@ -261,11 +284,17 @@
     <!-- SLIDE 4 -->
     <article class="hero-slide">
 
-      <img
-        src="sandwich-coffee-dessert-carousel.png"
-        alt="Sandwich, coffee and dessert at The Family Bean Cafe"
-        class="hero-slide-image"
-      >
+      <picture>
+
+        <source type="image/webp" srcset="images/hero/sandwich-coffee-dessert-carousel.webp">
+
+        <img
+          src="sandwich-coffee-dessert-carousel.png"
+          alt="Sandwich, coffee and dessert at The Family Bean Cafe"
+          class="hero-slide-image"
+        >
+
+      </picture>
 
       <div class="hero-overlay"></div>
 
@@ -291,7 +320,7 @@
             Reserve a Table
           </a>
 
-          <a class="btn btn-light" href="#order">
+          <a class="btn btn-light" href="#menu">
             Order for Pickup
           </a>
 
@@ -481,12 +510,14 @@
 
       </div>
 
-      <a
+      <button
         class="btn btn-primary"
-        href="#order"
+        type="button"
+        data-open-cart
       >
-        Order for Pickup
-      </a>
+        View My Order
+        <span class="count-badge" data-cart-count>0</span>
+      </button>
 
     </div>
 
@@ -575,13 +606,10 @@
 
 
 <!-- =========================================================
-     PICKUP ORDERING
+     HOW PICKUP WORKS
 ========================================================= -->
 
-<section
-  id="order"
-  class="section order-section"
->
+<section id="pickup" class="section pickup-section">
 
   <div class="container">
 
@@ -600,239 +628,45 @@
       </div>
 
       <p>
-        Choose your favourites, select your pickup time
-        and send your order directly to us on WhatsApp.
+        No account, no app. Your order goes straight to us on WhatsApp.
       </p>
 
     </div>
 
 
-    <div class="order-layout">
-
-
-      <!-- ORDER MENU -->
-
-      <div class="order-menu">
-
-        <div class="order-menu-intro">
-
-          <h3>
-            Choose your favourites
-          </h3>
-
-          <p>
-            Add items to your order and adjust quantities before checkout.
-          </p>
-
-          <label class="search-field">
-            <span class="visually-hidden">Find an item to order</span>
-            <span class="search-icon" aria-hidden="true">🔍</span>
-            <input
-              id="order-search"
-              type="search"
-              placeholder="Find a dish or drink"
-              autocomplete="off"
-            >
-          </label>
-
-        </div>
-
-
-        <div
-          id="order-menu-grid"
-          class="order-menu-grid"
-        ></div>
-
-      </div>
-
-
-      <!-- CART -->
-
-      <aside class="order-cart">
-
-        <div class="cart-header">
-
-          <div>
-
-            <p class="eyebrow">
-              YOUR ORDER
-            </p>
-
-            <h3>
-              Pickup Cart
-            </h3>
-
-          </div>
-
-          <div class="cart-header-meta">
-
-            <span id="cart-count">
-              0 items
-            </span>
-
-            <button
-              id="clear-cart"
-              class="clear-cart"
-              type="button"
-              hidden
-            >
-              Clear
-            </button>
-
-          </div>
-
-        </div>
-
-
-        <div
-          id="cart-items"
-          class="cart-items"
-        >
-
-          <div class="cart-empty">
-
-            <div class="cart-empty-icon">
-              🛒
-            </div>
-
-            <h4>
-              Your order is empty
-            </h4>
-
-            <p>
-              Add something delicious from the menu.
-            </p>
-
-          </div>
-
-        </div>
-
-
-        <div class="cart-total">
-
-          <span>
-            Total
-          </span>
-
-          <strong id="cart-total">
-            TZS 0
-          </strong>
-
-        </div>
-
-
-        <form
-          id="pickup-form"
-          class="pickup-form"
-        >
-
-          <div class="form-heading">
-
-            <h3>
-              Pickup details
-            </h3>
-
-            <p>
-              We'll receive your order on WhatsApp
-              and confirm availability.
-            </p>
-
-          </div>
-
-
-          <label>
-            Name
-
-            <input
-              type="text"
-              name="pickupName"
-              required
-              autocomplete="name"
-              placeholder="Your name"
-            >
-
-          </label>
-
-
-          <label>
-            Phone / WhatsApp
-
-            <input
-              type="tel"
-              name="pickupPhone"
-              required
-              autocomplete="tel"
-              placeholder="+255..."
-            >
-
-          </label>
-
-
-          <div class="form-row">
-
-            <label>
-              Pickup Date
-
-              <input
-                type="date"
-                name="pickupDate"
-                required
-              >
-
-            </label>
-
-
-            <label>
-              Pickup Time
-
-              <input
-                type="time"
-                name="pickupTime"
-                min="07:00"
-                max="21:00"
-                required
-              >
-
-            </label>
-
-          </div>
-
-
-          <label>
-            Special Instructions
-
-            <textarea
-              name="pickupRequest"
-              rows="3"
-              placeholder="Anything we should know?"
-            ></textarea>
-
-          </label>
-
-
-          <button
-            class="btn btn-primary order-submit"
-            type="submit"
-          >
-            Place Pickup Order
-          </button>
-
-
-          <p
-            id="pickup-status"
-            class="form-status"
-            role="status"
-          ></p>
-
-
-          <p class="order-note">
-            💬 Your order will open in WhatsApp for confirmation.
-            Payment is not collected on this website.
-          </p>
-
-        </form>
-
-      </aside>
+    <ol class="pickup-steps">
+
+      <li>
+        <span class="pickup-step-number">1</span>
+        <h3>Pick your favourites</h3>
+        <p>Tap <strong>+ Add</strong> on any dish or drink in the menu.</p>
+      </li>
+
+      <li>
+        <span class="pickup-step-number">2</span>
+        <h3>Choose a pickup time</h3>
+        <p>Open your order and pick a date and time between 7:00 AM and 9:00 PM.</p>
+      </li>
+
+      <li>
+        <span class="pickup-step-number">3</span>
+        <h3>Send it on WhatsApp</h3>
+        <p>Your order opens in WhatsApp, ready to send. We'll confirm it with you.</p>
+      </li>
+
+    </ol>
+
+
+    <div class="pickup-actions">
+
+      <a class="btn btn-primary" href="#menu">
+        Browse the Menu
+      </a>
+
+      <button class="btn btn-light btn-bordered" type="button" data-open-cart>
+        View My Order
+        <span class="count-badge" data-cart-count>0</span>
+      </button>
 
     </div>
 
@@ -1241,7 +1075,7 @@
         Gallery
       </a>
 
-      <a href="#order">
+      <a href="#pickup">
         Order Pickup
       </a>
 
@@ -1274,6 +1108,7 @@
   id="floating-cart"
   class="floating-cart"
   href="#order"
+  data-open-cart
   aria-label="View your pickup order"
 >
   <span class="floating-cart-icon" aria-hidden="true">🛒</span>
@@ -1304,6 +1139,242 @@
 >
   ↑
 </button>
+
+
+<!-- =========================================================
+     PICKUP CART DRAWER
+========================================================= -->
+
+<dialog id="cart-drawer" class="cart-drawer" aria-labelledby="cart-drawer-title">
+
+      <div class="order-cart">
+
+        <div class="cart-header">
+
+          <div>
+
+            <p class="eyebrow">
+              YOUR ORDER
+            </p>
+
+            <h3 id="cart-drawer-title" tabindex="-1" autofocus>
+              Pickup Cart
+            </h3>
+
+          </div>
+
+          <button
+            class="drawer-close"
+            type="button"
+            data-close-cart
+            aria-label="Close your order"
+          >
+            ×
+          </button>
+
+          <div class="cart-header-meta">
+
+            <span id="cart-count">
+              0 items
+            </span>
+
+            <button
+              id="clear-cart"
+              class="clear-cart"
+              type="button"
+              hidden
+            >
+              Clear
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <div
+          id="cart-items"
+          class="cart-items"
+        >
+
+          <div class="cart-empty">
+
+            <div class="cart-empty-icon">
+              🛒
+            </div>
+
+            <h4>
+              Your order is empty
+            </h4>
+
+            <p>
+              Add something delicious from the menu.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div class="cart-total">
+
+          <span>
+            Total
+          </span>
+
+          <strong id="cart-total">
+            TZS 0
+          </strong>
+
+        </div>
+
+
+        <form
+          id="pickup-form"
+          class="pickup-form"
+        >
+
+          <div class="form-heading">
+
+            <h3>
+              Pickup details
+            </h3>
+
+            <p>
+              We'll receive your order on WhatsApp
+              and confirm availability.
+            </p>
+
+          </div>
+
+
+          <label>
+            Name
+
+            <input
+              type="text"
+              name="pickupName"
+              required
+              autocomplete="name"
+              placeholder="Your name"
+            >
+
+          </label>
+
+
+          <label>
+            Phone / WhatsApp
+
+            <input
+              type="tel"
+              name="pickupPhone"
+              required
+              autocomplete="tel"
+              placeholder="+255..."
+            >
+
+          </label>
+
+
+          <div class="form-row">
+
+            <label>
+              Pickup Date
+
+              <input
+                type="date"
+                name="pickupDate"
+                required
+              >
+
+            </label>
+
+
+            <label>
+              Pickup Time
+
+              <input
+                type="time"
+                name="pickupTime"
+                min="07:00"
+                max="21:00"
+                required
+              >
+
+            </label>
+
+          </div>
+
+
+          <label>
+            Special Instructions
+
+            <textarea
+              name="pickupRequest"
+              rows="3"
+              placeholder="Anything we should know?"
+            ></textarea>
+
+          </label>
+
+
+          <button
+            class="btn btn-primary order-submit"
+            type="submit"
+          >
+            Place Pickup Order
+          </button>
+
+
+          <p
+            id="pickup-status"
+            class="form-status"
+            role="status"
+          ></p>
+
+
+          <p class="order-note">
+            💬 Your order will open in WhatsApp for confirmation.
+            Payment is not collected on this website.
+          </p>
+
+        </form>
+
+      </div>
+
+</dialog>
+
+
+<!-- =========================================================
+     MOBILE BOTTOM BAR
+========================================================= -->
+
+<nav class="mobile-bar" aria-label="Quick actions">
+
+  <a href="#menu">
+    <span class="mobile-bar-icon" aria-hidden="true">📖</span>
+    Menu
+  </a>
+
+  <button type="button" data-open-cart>
+    <span class="mobile-bar-icon" aria-hidden="true">
+      🛒
+      <span class="count-badge" data-cart-count>0</span>
+    </span>
+    Order
+  </button>
+
+  <a href="tel:+255768957143">
+    <span class="mobile-bar-icon" aria-hidden="true">📞</span>
+    Call
+  </a>
+
+  <a href="https://wa.me/255768957143" target="_blank" rel="noopener">
+    <span class="mobile-bar-icon" aria-hidden="true">💬</span>
+    WhatsApp
+  </a>
+
+</nav>
 
 
 <!-- =========================================================

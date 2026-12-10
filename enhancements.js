@@ -84,6 +84,11 @@
       action.href = options.actionHref;
       action.textContent = options.actionLabel;
       action.className = "toast-action";
+
+      if (options.actionOpensCart) {
+        action.setAttribute("data-open-cart", "");
+      }
+
       toast.appendChild(action);
     }
 
@@ -174,30 +179,84 @@
 
 
   /* -------------------------------------------------------
-     FLOATING CART BUTTON & BACK TO TOP
+     PICKUP CART DRAWER
+     Opened by anything marked data-open-cart (header cart,
+     floating bar, mobile bar, toasts) or by a #order link.
+  ------------------------------------------------------- */
+
+  const cartDrawer = document.querySelector("#cart-drawer");
+
+  function openCart() {
+    if (!cartDrawer || cartDrawer.open) return;
+
+    if (lightbox?.open) lightbox.close();
+
+    cartDrawer.showModal();
+    document.body.classList.add("cart-is-open");
+    updateFloatingCart();
+  }
+
+  function closeCart() {
+    if (cartDrawer?.open) cartDrawer.close();
+  }
+
+  window.openCart = openCart;
+
+  if (cartDrawer) {
+    cartDrawer.addEventListener("close", () => {
+      document.body.classList.remove("cart-is-open");
+      updateFloatingCart();
+    });
+
+    // Click on the dimmed area beside the drawer closes it.
+    cartDrawer.addEventListener("click", (event) => {
+      if (event.target === cartDrawer) closeCart();
+    });
+  }
+
+  document.addEventListener("click", (event) => {
+    const opener = event.target.closest("[data-open-cart], a[href='#order']");
+
+    if (opener) {
+      event.preventDefault();
+      toast.classList.remove("is-visible");
+      openCart();
+      return;
+    }
+
+    // "Browse the menu" inside the drawer: close it, then let the link scroll.
+    if (event.target.closest("[data-close-cart]")) {
+      closeCart();
+    }
+  });
+
+  // Old links and bookmarks to #order still open the cart.
+  if (location.hash === "#order") {
+    openCart();
+  }
+
+
+  /* -------------------------------------------------------
+     CART COUNTS, FLOATING CART BAR & BACK TO TOP
   ------------------------------------------------------- */
 
   const floatingCart = document.querySelector("#floating-cart");
   const floatingCartCount = document.querySelector("#floating-cart-count");
   const floatingCartTotal = document.querySelector("#floating-cart-total");
   const backToTop = document.querySelector("#back-to-top");
-  const orderSection = document.querySelector("#order");
 
   let cartItemCount = 0;
-  let orderInView = false;
 
   function updateFloatingCart() {
     if (!floatingCart) return;
 
     floatingCart.classList.toggle(
       "is-visible",
-      cartItemCount > 0 && !orderInView
+      cartItemCount > 0 && !cartDrawer?.open
     );
   }
 
-  document.addEventListener("cart:change", (event) => {
-    const { count, total } = event.detail;
-
+  function showCartTotals(count, total) {
     cartItemCount = count;
 
     if (floatingCartCount) floatingCartCount.textContent = count;
@@ -205,36 +264,35 @@
       floatingCartTotal.textContent = `TZS ${Number(total).toLocaleString("en-TZ")}`;
     }
 
-    if (floatingCart && count > 0) {
-      floatingCart.classList.remove("bump");
-      void floatingCart.offsetWidth;
-      floatingCart.classList.add("bump");
-    }
+    document.querySelectorAll("[data-cart-count]").forEach((badge) => {
+      badge.textContent = count;
+      badge.hidden = count === 0;
+    });
 
     updateFloatingCart();
+  }
+
+  document.addEventListener("cart:change", (event) => {
+    const { count, total } = event.detail;
+    const grew = count > cartItemCount;
+
+    showCartTotals(count, total);
+
+    if (grew) {
+      document
+        .querySelectorAll(".floating-cart, .header-cart, .mobile-bar [data-open-cart]")
+        .forEach((element) => {
+          element.classList.remove("bump");
+          void element.offsetWidth;
+          element.classList.add("bump");
+        });
+    }
   });
 
   // script.js renders the cart before this file loads, so read it once here.
-  if (typeof getCartCount === "function") {
-    cartItemCount = getCartCount();
-    if (floatingCartCount) floatingCartCount.textContent = cartItemCount;
-    if (floatingCartTotal && typeof getCartTotal === "function") {
-      floatingCartTotal.textContent =
-        `TZS ${getCartTotal().toLocaleString("en-TZ")}`;
-    }
+  if (typeof getCartCount === "function" && typeof getCartTotal === "function") {
+    showCartTotals(getCartCount(), getCartTotal());
   }
-
-  if (orderSection && "IntersectionObserver" in window) {
-    new IntersectionObserver(
-      ([entry]) => {
-        orderInView = entry.isIntersecting;
-        updateFloatingCart();
-      },
-      { threshold: 0.15 }
-    ).observe(orderSection);
-  }
-
-  updateFloatingCart();
 
   backToTop?.addEventListener("click", () => {
     window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
@@ -299,7 +357,7 @@
   if (!reduceMotion && "IntersectionObserver" in window) {
     const revealTargets = document.querySelectorAll(
       ".section .section-heading, .section .split > div, .feature-grid > div, " +
-      ".contact-grid > div, .gallery-grid > *, " +
+      ".contact-grid > div, .gallery-grid > *, .pickup-steps > li, " +
       ".menu-order-cta, .visit-map"
     );
 
