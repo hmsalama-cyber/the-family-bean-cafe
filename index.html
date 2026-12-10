@@ -9,11 +9,22 @@
 
   <title>The Family Bean Cafe | Mbezi Beach, Dar es Salaam</title>
 
+  <link rel="canonical" href="https://the-family-bean-cafe.davysebaz.workers.dev/">
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
+
   <meta property="og:title" content="The Family Bean Cafe">
   <meta property="og:description" content="Relax! We make your day. Coffee, food and good company in Mbezi Beach.">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://the-family-bean-cafe.davysebaz.workers.dev/">
+  <meta property="og:image" content="https://the-family-bean-cafe.davysebaz.workers.dev/images/menu/crispy-chicken.jpg">
+  <meta property="og:image:alt" content="Crispy chicken at The Family Bean Cafe">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preload" as="image" href="coffee-carousel.png" fetchpriority="high">
 
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="enhancements.css">
 
   <script type="application/ld+json">
   {
@@ -21,6 +32,10 @@
     "@type": "Restaurant",
     "name": "The Family Bean Cafe",
     "description": "Relax! We make your day.",
+    "url": "https://the-family-bean-cafe.davysebaz.workers.dev/",
+    "image": "https://the-family-bean-cafe.davysebaz.workers.dev/logo.png",
+    "hasMenu": "https://the-family-bean-cafe.davysebaz.workers.dev/#menu",
+    "acceptsReservations": true,
     "telephone": "+255768957143",
     "priceRange": "TZS",
     "servesCuisine": [
@@ -65,6 +80,10 @@
       </span>
     </a>
 
+    <a class="open-status header-open-status" href="#contact" data-open-status>
+      Open 7:00 AM – 9:00 PM
+    </a>
+
     <button
       class="nav-toggle"
       aria-label="Open menu"
@@ -78,6 +97,7 @@
       <a href="#home">Home</a>
       <a href="#about">About</a>
       <a href="#menu">Menu</a>
+      <a href="#gallery">Gallery</a>
       <a href="#order">Order Pickup</a>
       <a href="#reserve">Reservations</a>
       <a href="#contact">Contact</a>
@@ -93,7 +113,7 @@
      HERO / CAROUSEL
 ========================================================= -->
 
-<section id="home" class="hero hero-carousel">
+<section id="home" class="hero hero-carousel" aria-roledescription="carousel">
 
   <div class="hero-slides" aria-label="The Family Bean Cafe highlights">
 
@@ -104,6 +124,8 @@
         src="coffee-carousel.png"
         alt="Coffee drinks at The Family Bean Cafe"
         class="hero-slide-image"
+        fetchpriority="high"
+        decoding="async"
       >
 
       <div class="hero-overlay"></div>
@@ -410,6 +432,22 @@
     </div>
 
 
+    <div class="menu-toolbar">
+
+      <label class="search-field">
+        <span class="visually-hidden">Search the menu</span>
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input
+          id="menu-search"
+          type="search"
+          placeholder="Search the menu…"
+          autocomplete="off"
+        >
+      </label>
+
+    </div>
+
+
     <div
       id="menu-tabs"
       class="menu-tabs"
@@ -449,6 +487,85 @@
       >
         Order for Pickup
       </a>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- =========================================================
+     GALLERY
+========================================================= -->
+
+<section id="gallery" class="section gallery-section">
+
+  <div class="container">
+
+    <div class="section-heading">
+
+      <div>
+
+        <p class="eyebrow">
+          GALLERY
+        </p>
+
+        <h2>
+          A taste of the menu.
+        </h2>
+
+      </div>
+
+      <p>
+        Tap any photo to see it up close, then add it
+        straight to your pickup order.
+      </p>
+
+    </div>
+
+
+    <div class="gallery-grid">
+
+      <button type="button" class="gallery-item gallery-item-large" data-gallery-item="main-dishes-crispy-chicken">
+        <img src="images/menu/crispy-chicken.jpg" alt="Crispy chicken" loading="lazy" decoding="async">
+        <span class="gallery-caption">Crispy Chicken</span>
+      </button>
+
+      <button type="button" class="gallery-item" data-gallery-item="coffee-cappuccino">
+        <img src="images/menu/cappuccino.jpg" alt="Cappuccino" loading="lazy" decoding="async">
+        <span class="gallery-caption">Cappuccino</span>
+      </button>
+
+      <button type="button" class="gallery-item" data-gallery-item="burgers-classic-cheese-beef-burger">
+        <img src="images/menu/beef-burger.jpg" alt="Classic cheese beef burger" loading="lazy" decoding="async">
+        <span class="gallery-caption">Classic Cheese Beef Burger</span>
+      </button>
+
+      <button type="button" class="gallery-item" data-gallery-item="breakfast-egg-avo-smash-toast">
+        <img src="images/menu/egg-avo-toast.jpg" alt="Egg and avocado smash toast" loading="lazy" decoding="async">
+        <span class="gallery-caption">Egg &amp; Avo Smash Toast</span>
+      </button>
+
+      <button type="button" class="gallery-item" data-gallery-item="waffles-pancakes-classic-waffle">
+        <img src="images/menu/classic-waffle.jpg" alt="Classic waffle" loading="lazy" decoding="async">
+        <span class="gallery-caption">Classic Waffle</span>
+      </button>
+
+      <button type="button" class="gallery-item gallery-item-wide" data-gallery-item="salads-chicken-caesar-salad">
+        <img src="images/menu/chicken-caesar.jpg" alt="Chicken Caesar salad" loading="lazy" decoding="async">
+        <span class="gallery-caption">Chicken Caesar Salad</span>
+      </button>
+
+      <button type="button" class="gallery-item" data-gallery-item="pasta-spaghetti-bolognese">
+        <img src="images/menu/spaghetti-bolognese.jpg" alt="Spaghetti bolognese" loading="lazy" decoding="async">
+        <span class="gallery-caption">Spaghetti Bolognese</span>
+      </button>
+
+      <button type="button" class="gallery-item" data-gallery-item="breakfast-healthy-breakfast">
+        <img src="images/menu/healthy-breakfast.jpg" alt="Healthy breakfast plate" loading="lazy" decoding="async">
+        <span class="gallery-caption">Healthy Breakfast</span>
+      </button>
 
     </div>
 
@@ -507,6 +624,17 @@
             Add items to your order and adjust quantities before checkout.
           </p>
 
+          <label class="search-field">
+            <span class="visually-hidden">Find an item to order</span>
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input
+              id="order-search"
+              type="search"
+              placeholder="Find a dish or drink"
+              autocomplete="off"
+            >
+          </label>
+
         </div>
 
 
@@ -536,9 +664,22 @@
 
           </div>
 
-          <span id="cart-count">
-            0 items
-          </span>
+          <div class="cart-header-meta">
+
+            <span id="cart-count">
+              0 items
+            </span>
+
+            <button
+              id="clear-cart"
+              class="clear-cart"
+              type="button"
+              hidden
+            >
+              Clear
+            </button>
+
+          </div>
 
         </div>
 
@@ -989,6 +1130,58 @@
           every day.
         </p>
 
+        <span class="open-status" data-open-status></span>
+
+      </div>
+
+    </div>
+
+
+    <div class="visit-map">
+
+      <iframe
+        title="Map showing Mbezi Beach Lutheran Church, Dar es Salaam — The Family Bean Cafe is nearby"
+        src="https://maps.google.com/maps?q=Mbezi%20Beach%20Lutheran%20Church%2C%20Dar%20es%20Salaam&amp;z=16&amp;output=embed"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        allowfullscreen
+      ></iframe>
+
+      <div class="visit-map-card">
+
+        <p class="eyebrow">
+          FIND US
+        </p>
+
+        <h3>
+          Near Mbezi Beach Lutheran Church
+        </h3>
+
+        <p>
+          Mbezi Beach, Dar es Salaam. Call or WhatsApp us
+          if you need directions on the way.
+        </p>
+
+        <div class="visit-map-actions">
+
+          <a
+            class="btn btn-primary"
+            href="https://www.google.com/maps/dir/?api=1&amp;destination=Mbezi%20Beach%20Lutheran%20Church%2C%20Dar%20es%20Salaam"
+            target="_blank"
+            rel="noopener"
+          >
+            Get Directions
+          </a>
+
+          <a
+            class="btn btn-light"
+            href="tel:+255768957143"
+          >
+            Call Us
+          </a>
+
+        </div>
+
       </div>
 
     </div>
@@ -1044,6 +1237,10 @@
         Menu
       </a>
 
+      <a href="#gallery">
+        Gallery
+      </a>
+
       <a href="#order">
         Order Pickup
       </a>
@@ -1069,7 +1266,85 @@
 </footer>
 
 
+<!-- =========================================================
+     FLOATING ACTIONS
+========================================================= -->
+
+<a
+  id="floating-cart"
+  class="floating-cart"
+  href="#order"
+  aria-label="View your pickup order"
+>
+  <span class="floating-cart-icon" aria-hidden="true">🛒</span>
+  <span class="floating-cart-text">
+    <strong><span id="floating-cart-count">0</span> in your order</strong>
+    <small id="floating-cart-total">TZS 0</small>
+  </span>
+  <span class="floating-cart-cta">Checkout →</span>
+</a>
+
+<a
+  class="floating-whatsapp"
+  href="https://wa.me/255768957143"
+  target="_blank"
+  rel="noopener"
+  aria-label="Chat with The Family Bean Cafe on WhatsApp"
+>
+  <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
+    <path fill="currentColor" d="M16.04 3C8.86 3 3.03 8.82 3.03 16c0 2.3.6 4.53 1.74 6.5L3 29l6.68-1.75A12.95 12.95 0 0 0 16.04 29C23.2 29 29 23.18 29 16S23.2 3 16.04 3Zm0 23.7c-2 0-3.96-.54-5.67-1.56l-.4-.24-3.97 1.04 1.06-3.87-.26-.4A10.66 10.66 0 0 1 5.33 16c0-5.9 4.8-10.7 10.71-10.7 5.9 0 10.66 4.8 10.66 10.7 0 5.9-4.77 10.7-10.66 10.7Zm5.87-8.01c-.32-.16-1.9-.94-2.2-1.04-.29-.11-.5-.16-.72.16-.21.32-.83 1.04-1.01 1.25-.19.21-.37.24-.7.08-.32-.16-1.36-.5-2.58-1.6-.95-.85-1.6-1.9-1.79-2.22-.19-.32-.02-.5.14-.66.15-.14.32-.37.48-.56.16-.19.21-.32.32-.53.1-.21.05-.4-.03-.56-.08-.16-.72-1.74-.99-2.38-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.1-1.12 2.67 0 1.57 1.15 3.09 1.31 3.3.16.21 2.26 3.45 5.47 4.84.77.33 1.36.53 1.83.68.77.24 1.47.21 2.02.13.62-.09 1.9-.78 2.17-1.53.27-.75.27-1.39.19-1.53-.08-.13-.29-.21-.61-.37Z"/>
+  </svg>
+</a>
+
+<button
+  id="back-to-top"
+  class="back-to-top"
+  type="button"
+  aria-label="Back to top"
+>
+  ↑
+</button>
+
+
+<!-- =========================================================
+     PHOTO LIGHTBOX
+========================================================= -->
+
+<dialog id="lightbox" class="lightbox" aria-labelledby="lightbox-title">
+
+  <button
+    id="lightbox-close"
+    class="lightbox-close"
+    type="button"
+    aria-label="Close photo"
+  >
+    ×
+  </button>
+
+  <img id="lightbox-image" alt="">
+
+  <div class="lightbox-info">
+
+    <div>
+      <h3 id="lightbox-title"></h3>
+      <p id="lightbox-price"></p>
+    </div>
+
+    <button
+      id="lightbox-add"
+      class="btn btn-primary"
+      type="button"
+    >
+      + Add to Order
+    </button>
+
+  </div>
+
+</dialog>
+
+
 <script src="script.js"></script>
+<script src="enhancements.js"></script>
 
 </body>
 </html>

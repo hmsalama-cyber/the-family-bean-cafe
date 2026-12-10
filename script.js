@@ -217,13 +217,76 @@ function previousSlide() {
   showSlide(currentSlide - 1);
 }
 
+const prefersReducedMotion = window.matchMedia(
+  "(prefers-reduced-motion: reduce)"
+).matches;
+
+let carouselPaused = false;
+
 function startCarousel() {
   clearInterval(carouselTimer);
 
-  if (heroSlides.length > 1) {
+  if (heroSlides.length > 1 && !prefersReducedMotion && !carouselPaused) {
     carouselTimer = setInterval(nextSlide, 5500);
   }
 }
+
+function pauseCarousel(paused) {
+  carouselPaused = paused;
+  startCarousel();
+}
+
+const heroSection = document.querySelector(".hero-carousel");
+
+if (heroSection) {
+  // Pause while the visitor is reading or interacting.
+  heroSection.addEventListener("mouseenter", () => pauseCarousel(true));
+  heroSection.addEventListener("mouseleave", () => pauseCarousel(false));
+  heroSection.addEventListener("focusin", () => pauseCarousel(true));
+  heroSection.addEventListener("focusout", () => pauseCarousel(false));
+
+  // Swipe on touch screens.
+  let touchStartX = null;
+
+  heroSection.addEventListener("touchstart", (event) => {
+    touchStartX = event.touches[0].clientX;
+  }, { passive: true });
+
+  heroSection.addEventListener("touchend", (event) => {
+    if (touchStartX === null) return;
+
+    const deltaX = event.changedTouches[0].clientX - touchStartX;
+    touchStartX = null;
+
+    if (Math.abs(deltaX) < 45) return;
+
+    if (deltaX < 0) {
+      nextSlide();
+    } else {
+      previousSlide();
+    }
+
+    resetCarousel();
+  }, { passive: true });
+
+  // Arrow keys when the carousel has focus.
+  heroSection.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowRight") {
+      nextSlide();
+    } else if (event.key === "ArrowLeft") {
+      previousSlide();
+    }
+  });
+}
+
+// Don't rotate slides in a background tab.
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    clearInterval(carouselTimer);
+  } else {
+    startCarousel();
+  }
+});
 
 function resetCarousel() {
   startCarousel();
@@ -340,40 +403,63 @@ const menuImages = {
 
 /* VISUAL MENU CARDS */
 
-function renderMenu(category) {
-  if (!menuGrid || !menuData[category]) return;
+function menuItemId(category, name) {
+  return `${category}-${name}`
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-");
+}
 
-  menuGrid.innerHTML = menuData[category]
-    .map(([name, price]) => {
+function menuTags(category, name) {
+  const tags = [];
 
-      const id = `${category}-${name}`
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-");
+  if (/veg|vegan|vegetarian/i.test(name)) {
+    tags.push(["veg", "🌱 Veg"]);
+  }
 
-      const image = menuImages[id];
+  if (category === "Junior Dishes") {
+    tags.push(["kids", "🧒 Kids"]);
+  }
 
-      const imageHTML = image ? `
-        <img
-          class="menu-food-image"
-          src="images/menu/${image}"
-          alt="Illustrative image of ${name}"
-          loading="lazy"
-          decoding="async"
-          width="1200"
-          height="900"
-          onerror="this.remove()"
+  return tags
+    .map(([type, label]) =>
+      `<span class="menu-tag menu-tag-${type}">${label}</span>`
+    )
+    .join("");
+}
+
+function menuCardHTML(category, name, price) {
+  const id = menuItemId(category, name);
+  const image = menuImages[id];
+
+  const imageHTML = image ? `
+        <button
+          type="button"
+          class="menu-image-button"
+          data-zoom-item="${id}"
+          aria-label="View larger photo of ${name}"
         >
+          <img
+            class="menu-food-image"
+            src="images/menu/${image}"
+            alt="Illustrative image of ${name}"
+            loading="lazy"
+            decoding="async"
+            width="1200"
+            height="900"
+            onerror="this.closest('button').remove()"
+          >
+        </button>
       ` : "";
 
-      return `
-        <article class="menu-item enhanced-menu-card">
+  return `
+        <article class="menu-item enhanced-menu-card" data-item-id="${id}">
 
           ${imageHTML}
 
           <div class="menu-card-content">
 
             <span class="menu-category-label">
-              ${category}
+              ${category} ${menuTags(category, name)}
             </span>
 
             <h3>${name}</h3>
@@ -399,20 +485,85 @@ function renderMenu(category) {
 
         </article>
       `;
-    })
-  
-    .join(""); 
-
-  menuGrid
-    .querySelectorAll("[data-menu-add]")
-    .forEach(button => {
-      button.addEventListener("click", () => {
-        addToCart(button.dataset.menuAdd);
-      });
-    });
 }
 
-  function renderMenuTabs() {
+let activeCategory = categories[0];
+
+function renderMenu(category) {
+  if (!menuGrid || !menuData[category]) return;
+
+  activeCategory = category;
+
+  menuGrid.innerHTML = menuData[category]
+    .map(([name, price]) => menuCardHTML(category, name, price))
+    .join("");
+}
+
+function searchMenu(query) {
+  if (!menuGrid) return;
+
+  const term = query.trim().toLowerCase();
+
+  if (!term) {
+    setActiveTab(activeCategory);
+    renderMenu(activeCategory);
+    markItemsInCart();
+    return;
+  }
+
+  setActiveTab(null);
+
+  const results = Object.entries(menuData).flatMap(
+    ([category, items]) =>
+      items
+        .filter(([name]) =>
+          `${name} ${category}`.toLowerCase().includes(term)
+        )
+        .map(([name, price]) => menuCardHTML(category, name, price))
+  );
+
+  menuGrid.innerHTML = results.length
+    ? results.join("")
+    : `
+      <div class="menu-empty">
+        <p>No dishes match “${term.replace(/[<>&"]/g, "")}”.</p>
+        <span>Try “chicken”, “latte” or “waffle”.</span>
+      </div>
+    `;
+
+  markItemsInCart();
+}
+
+function setActiveTab(category) {
+  if (!menuTabs) return;
+
+  menuTabs.querySelectorAll(".menu-tab").forEach((tab) => {
+    const active = tab.dataset.category === category;
+    tab.classList.toggle("is-active", active);
+    tab.setAttribute("aria-selected", String(active));
+  });
+}
+
+if (menuGrid) {
+  // One listener for every "+ Add" button, however often the grid re-renders.
+  menuGrid.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-menu-add]");
+
+    if (button) {
+      addToCart(button.dataset.menuAdd, button);
+    }
+  });
+}
+
+const menuSearchInput = document.querySelector("#menu-search");
+
+if (menuSearchInput) {
+  menuSearchInput.addEventListener("input", () => {
+    searchMenu(menuSearchInput.value);
+  });
+}
+
+function renderMenuTabs() {
   if (!menuTabs) return;
 
   menuTabs.innerHTML = categories
@@ -434,17 +585,13 @@ function renderMenu(category) {
   menuTabs.querySelectorAll(".menu-tab").forEach((button) => {
     button.addEventListener("click", () => {
 
-      menuTabs
-        .querySelectorAll(".menu-tab")
-        .forEach((tab) => {
-          tab.classList.remove("is-active");
-          tab.setAttribute("aria-selected", "false");
-        });
+      if (menuSearchInput) {
+        menuSearchInput.value = "";
+      }
 
-      button.classList.add("is-active");
-      button.setAttribute("aria-selected", "true");
-
+      setActiveTab(button.dataset.category);
       renderMenu(button.dataset.category);
+      markItemsInCart();
     });
   });
 }
@@ -474,11 +621,12 @@ function allMenuItems() {
   return Object.entries(menuData).flatMap(
     ([category, items]) =>
       items.map(([name, price]) => ({
-        id: `${category}-${name}`
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-"),
+        id: menuItemId(category, name),
         category,
-        name,
+        // "Banana" alone is ambiguous: say "Banana Smoothie" / "Banana Milkshake".
+        name: ["Smoothies", "Milkshakes"].includes(category)
+          ? `${name} ${category.slice(0, -1)}`
+          : name,
         price
       }))
   );
@@ -487,12 +635,10 @@ function allMenuItems() {
 const orderItems = allMenuItems();
 
 
-function renderOrderMenu() {
-  if (!orderMenuGrid) return;
+const orderSearchInput = document.querySelector("#order-search");
 
-  orderMenuGrid.innerHTML = orderItems
-    .map(
-      (item) => `
+function orderItemHTML(item) {
+  return `
         <article class="order-item">
 
           <div>
@@ -513,23 +659,79 @@ function renderOrderMenu() {
           </button>
 
         </article>
-      `
-    )
+      `;
+}
+
+// Items are grouped under their category so the long list is easy to scan.
+function renderOrderMenu(query = "") {
+  if (!orderMenuGrid) return;
+
+  const term = query.trim().toLowerCase();
+
+  const matches = orderItems.filter((item) =>
+    `${item.name} ${item.category}`.toLowerCase().includes(term)
+  );
+
+  if (!matches.length) {
+    orderMenuGrid.innerHTML = `
+      <div class="menu-empty">
+        <p>Nothing matches your search.</p>
+        <span>Try another dish or drink.</span>
+      </div>
+    `;
+    return;
+  }
+
+  orderMenuGrid.innerHTML = categories
+    .map((category) => {
+      const items = matches.filter((item) => item.category === category);
+
+      if (!items.length) return "";
+
+      return `
+        <h4 class="order-group-title">${category}</h4>
+        ${items.map(orderItemHTML).join("")}
+      `;
+    })
     .join("");
 
-  orderMenuGrid
-    .querySelectorAll("[data-add-item]")
+  markItemsInCart();
+}
+
+if (orderMenuGrid) {
+  orderMenuGrid.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-add-item]");
+
+    if (button) {
+      addToCart(button.dataset.addItem, button);
+    }
+  });
+}
+
+if (orderSearchInput) {
+  orderSearchInput.addEventListener("input", () => {
+    renderOrderMenu(orderSearchInput.value);
+  });
+}
+
+// Show how many of each item is already in the cart on its add button.
+function markItemsInCart() {
+  document
+    .querySelectorAll("[data-add-item], [data-menu-add]")
     .forEach((button) => {
+      const id = button.dataset.addItem || button.dataset.menuAdd;
+      const inCart = cart.find((cartItem) => cartItem.id === id);
 
-      button.addEventListener("click", () => {
-        addToCart(button.dataset.addItem);
-      });
-
+      if (inCart) {
+        button.dataset.count = inCart.quantity;
+      } else {
+        delete button.dataset.count;
+      }
     });
 }
 
 
-function addToCart(id) {
+function addToCart(id, sourceButton) {
 
   const item = orderItems.find(
     (product) => product.id === id
@@ -552,10 +754,20 @@ function addToCart(id) {
 
   renderCart();
 
-  document.querySelector("#order")?.scrollIntoView({
-    behavior: "smooth",
-    block: "start"
-  });
+  if (sourceButton) {
+    sourceButton.classList.remove("just-added");
+    void sourceButton.offsetWidth;
+    sourceButton.classList.add("just-added");
+  }
+
+  // Stay where the guest is browsing; a toast confirms the add instead
+  // of jumping the page down to the cart.
+  if (typeof window.showToast === "function") {
+    window.showToast(`${item.name} added to your order`, {
+      actionLabel: "View order",
+      actionHref: "#order"
+    });
+  }
 }
 
 
@@ -597,12 +809,67 @@ function getCartCount() {
 }
 
 
+/* The cart is kept in this browser so a refresh doesn't lose the order. */
+
+const CART_STORAGE_KEY = "familyBeanCart";
+
+function saveCart() {
+  try {
+    localStorage.setItem(
+      CART_STORAGE_KEY,
+      JSON.stringify(cart.map(({ id, quantity }) => ({ id, quantity })))
+    );
+  } catch (error) {
+    // Private browsing or storage disabled: the cart still works for this visit.
+  }
+}
+
+function loadCart() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || "[]");
+
+    if (!Array.isArray(saved)) return [];
+
+    // Re-read names and prices from the current menu, dropping anything removed.
+    return saved
+      .map(({ id, quantity }) => {
+        const item = orderItems.find((product) => product.id === id);
+        const qty = Math.min(Math.max(parseInt(quantity, 10) || 0, 0), 99);
+
+        return item && qty ? { ...item, quantity: qty } : null;
+      })
+      .filter(Boolean);
+  } catch (error) {
+    return [];
+  }
+}
+
+const clearCartButton = document.querySelector("#clear-cart");
+
+if (clearCartButton) {
+  clearCartButton.addEventListener("click", () => {
+    cart = [];
+    renderCart();
+  });
+}
+
 function renderCart() {
 
   if (!cartItems) return;
 
   const count = getCartCount();
   const total = getCartTotal();
+
+  saveCart();
+  markItemsInCart();
+
+  if (clearCartButton) {
+    clearCartButton.hidden = !cart.length;
+  }
+
+  document.dispatchEvent(
+    new CustomEvent("cart:change", { detail: { count, total } })
+  );
 
   if (cartCount) {
     cartCount.textContent =
@@ -710,6 +977,7 @@ function renderCart() {
 }
 
 
+cart = loadCart();
 renderOrderMenu();
 renderCart();
 
@@ -750,6 +1018,62 @@ if (pickupTimeInput) {
   pickupTimeInput.max = "21:00";
 }
 
+const reservationDateInput =
+  document.querySelector('#reservation-form [name="date"]');
+
+const reservationTimeInput =
+  document.querySelector('#reservation-form [name="time"]');
+
+if (reservationDateInput) {
+  reservationDateInput.min = getLocalDateString();
+}
+
+if (reservationTimeInput) {
+  reservationTimeInput.min = "07:00";
+  reservationTimeInput.max = "21:00";
+}
+
+/*
+ * Returns an error message, or "" when the date and time work:
+ * within opening hours (7:00 AM – 9:00 PM) and not in the past.
+ * leadMinutes is how much notice the kitchen needs for today.
+ */
+function checkVisitTime(date, time, leadMinutes = 0) {
+  if (!date || !time) {
+    return "Please choose a date and time.";
+  }
+
+  if (date < getLocalDateString()) {
+    return "Please choose today or a later date.";
+  }
+
+  if (time < "07:00" || time > "21:00") {
+    return "We're open 7:00 AM – 9:00 PM. Please choose a time in those hours.";
+  }
+
+  if (date === getLocalDateString()) {
+    const now = new Date();
+    const [hours, minutes] = time.split(":").map(Number);
+    const chosen = new Date();
+    chosen.setHours(hours, minutes, 0, 0);
+
+    if (chosen.getTime() < now.getTime() + leadMinutes * 60000) {
+      return leadMinutes
+        ? `Please allow at least ${leadMinutes} minutes for us to prepare your order.`
+        : "That time has already passed today. Please choose a later time.";
+    }
+  }
+
+  return "";
+}
+
+function setStatus(element, message, isError = false) {
+  if (!element) return;
+
+  element.textContent = message;
+  element.classList.toggle("is-error", isError);
+}
+
 
 /* =========================================================
    PICKUP ORDER → WHATSAPP
@@ -763,10 +1087,11 @@ if (pickupForm) {
 
     if (!cart.length) {
 
-      if (pickupStatus) {
-        pickupStatus.textContent =
-          "Please add at least one item to your order.";
-      }
+      setStatus(
+        pickupStatus,
+        "Please add at least one item to your order.",
+        true
+      );
 
       document.querySelector("#order")?.scrollIntoView({
         behavior: "smooth"
@@ -790,6 +1115,14 @@ if (pickupForm) {
 
     const pickupTime =
       formData.get("pickupTime");
+
+    const timeError =
+      checkVisitTime(pickupDate, pickupTime, 20);
+
+    if (timeError) {
+      setStatus(pickupStatus, timeError, true);
+      return;
+    }
 
     const specialRequest =
       formData.get("pickupRequest") || "None";
@@ -837,10 +1170,10 @@ Relax! We make your day.
       `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 
 
-    if (pickupStatus) {
-      pickupStatus.textContent =
-        "Opening WhatsApp with your order...";
-    }
+    setStatus(
+      pickupStatus,
+      "Opening WhatsApp with your order..."
+    );
 
 
     window.open(
@@ -894,6 +1227,13 @@ if (reservationForm) {
       const request =
         formData.get("request") || "None";
 
+      const timeError =
+        checkVisitTime(date, time);
+
+      if (timeError) {
+        setStatus(reservationStatus, timeError, true);
+        return;
+      }
 
       const message = `
 ☕ *THE FAMILY BEAN CAFE*
@@ -919,10 +1259,10 @@ Relax! We make your day.
         `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 
 
-      if (reservationStatus) {
-        reservationStatus.textContent =
-          "Opening WhatsApp with your reservation...";
-      }
+      setStatus(
+        reservationStatus,
+        "Opening WhatsApp with your reservation..."
+      );
 
 
       window.open(
